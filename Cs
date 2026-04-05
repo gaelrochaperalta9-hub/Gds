@@ -1,0 +1,72 @@
+local g = game
+local w = g.Workspace
+local l = g.Lighting
+local t = w:FindFirstChildOfClass("Terrain")
+
+-- 🔻 Calidad mínima estable (evita bugs)
+settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+
+-- 🔻 Iluminación optimizada (no completamente negra)
+l.GlobalShadows = false
+l.FogEnd = 100000
+l.Brightness = 1
+l.Ambient = Color3.fromRGB(80,80,80)
+
+-- 🔻 Agua simplificada
+if t then
+    t.WaterWaveSize = 0
+    t.WaterWaveSpeed = 0
+    t.WaterReflectance = 0
+    t.WaterTransparency = 0.5
+end
+
+-- 🔻 Quitar cielo pesado (pero no todo)
+for _, v in pairs(l:GetChildren()) do
+    if v:IsA("Sky") then
+        v:Destroy()
+    end
+end
+
+-- 🔻 Optimización general
+for _, v in pairs(g:GetDescendants()) do
+    
+    -- 🧱 Partes
+    if v:IsA("BasePart") then
+        v.Material = Enum.Material.Plastic
+        v.Reflectance = 0
+        v.CastShadow = false
+        
+    -- 🖼️ Texturas (no todas)
+    elseif v:IsA("Decal") or v:IsA("Texture") then
+        if v.Transparency < 0.5 then
+            v.Transparency = 0.5
+        end
+
+    -- ✨ Efectos pesados OFF
+    elseif v:IsA("ParticleEmitter") or v:IsA("Trail") then
+        v.Enabled = false
+
+    elseif v:IsA("Smoke") or v:IsA("Fire") then
+        v.Enabled = false
+
+    -- 💡 Luces
+    elseif v:IsA("PointLight") or v:IsA("SpotLight") then
+        v.Enabled = false
+
+    -- 💥 Explosiones más livianas
+    elseif v:IsA("Explosion") then
+        v.BlastPressure = 1
+        v.BlastRadius = 2
+    end
+end
+
+-- 🔻 Post-procesado OFF
+for _, e in pairs(l:GetChildren()) do
+    if e:IsA("BlurEffect") 
+    or e:IsA("SunRaysEffect") 
+    or e:IsA("BloomEffect") 
+    or e:IsA("DepthOfFieldEffect") then
+        
+        e.Enabled = false
+    end
+end
